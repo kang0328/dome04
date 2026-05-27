@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>练琴打卡</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            font-size: 2rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            flex: 1;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .stat-card .label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .stat-card .value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-card .unit {
+            font-size: 0.9rem;
+            color: #999;
+            margin-left: 4px;
+        }
+
+        .calendar-section {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .calendar-header h2 {
+            font-size: 1.3rem;
+            color: #333;
+        }
+
+        #calendar {
+            width: 100%;
+            display: block;
+        }
+
+        .form-section {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .form-section h2 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .form-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .form-group input {
+            flex: 1;
+            padding: 10px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus {
+            border-color: #667eea;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background: #5568d3;
+        }
+
+        .records-section {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .records-section h2 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .record-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .record-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .record-item:last-child {
+            border-bottom: none;
+        }
+
+        .record-info {
+            flex: 1;
+        }
+
+        .record-date {
+            font-weight: 500;
+            color: #333;
+        }
+
+        .record-detail {
+            color: #666;
+            font-size: 0.9rem;
+            margin-top: 4px;
+        }
+
+        .delete-btn {
+            background: #ff6b6b;
+            padding: 6px 12px;
+            font-size: 0.85rem;
+        }
+
+        .delete-btn:hover {
+            background: #ee5a5a;
+        }
+
+        .empty {
+            text-align: center;
+            color: #999;
+            padding: 30px;
+        }
+
+        @media (max-width: 600px) {
+            .stats {
+                flex-direction: column;
+            }
+
+            .form-group {
+                flex-direction: column;
+            }
+
+            h1 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎹 练琴打卡</h1>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="label">连续打卡</div>
+                <div><span class="value" id="streak">0</span><span class="unit">天</span></div>
+            </div>
+            <div class="stat-card">
+                <div class="label">本月累计</div>
+                <div><span class="value" id="totalMinutes">0</span><span class="unit">分钟</span></div>
+            </div>
+            <div class="stat-card">
+                <div class="label">练琴天数</div>
+                <div><span class="value" id="practiceDays">0</span><span class="unit">天</span></div>
+            </div>
+        </div>
+
+        <div class="calendar-section">
+            <div class="calendar-header">
+                <h2 id="calendarTitle">本月打卡</h2>
+            </div>
+            <canvas id="calendar" width="760" height="400"></canvas>
+        </div>
+
+        <div class="form-section">
+            <h2>记录练琴记录</h2>
+            <div class="form-group">
+                <input type="number" id="duration" placeholder="练琴时长（分钟）" min="1" value="30">
+                <input type="text" id="piece" placeholder="练习的曲子">
+                <button id="addBtn">打卡</button>
+            </div>
+        </div>
+
+        <div class="records-section">
+            <h2>历史记录</h2>
+            <div class="record-list" id="recordList">
+                <div class="empty">暂无记录</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'piano_practice_records';
+
+        function getRecords() {
+            const data = localStorage.getItem(STORAGE_KEY);
+            return data ? JSON.parse(data) : [];
+        }
+
+        function saveRecords(records) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        }
+
+        function getTodayStr() {
+            const now = new Date();
+            return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        }
+
+        function formatDate(dateStr) {
+            const [year, month, day] = dateStr.split('-');
+            return `${year}年${parseInt(month)}月${parseInt(day)}日`;
+        }
+
+        function calculateStreak(records) {
+            if (records.length === 0) return 0;
+
+            const dates = [...new Set(records.map(r => r.date))].sort().reverse();
+
+            let streak = 0;
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            const latestDate = new Date(dates[0]);
+            latestDate.setHours(0, 0, 0, 0);
+            const daysSinceLatest = Math.floor((today - latestDate) / (1000 * 60 * 60 * 24));
+
+            if (daysSinceLatest > 1) {
+                return 0;
+            }
+
+            for (let i = 0; i < dates.length; i++) {
+                const currentDate = new Date(dates[i]);
+                currentDate.setHours(0, 0, 0, 0);
+
+                const expectedDate = new Date(latestDate);
+                expectedDate.setDate(expectedDate.getDate() - i);
+                expectedDate.setHours(0, 0, 0, 0);
+
+                if (currentDate.getTime() === expectedDate.getTime()) {
+                    streak++;
+                } else {
+                    break;
+                }
+            }
+
+            return streak;
+        }
+
+        function calculateMonthTotal(records, year, month) {
+            const monthStr = `${year}-${String(month).padStart(2, '0')}`;
+            const monthRecords = records.filter(r => r.date.startsWith(monthStr));
+            const totalMinutes = monthRecords.reduce((sum, r) => sum + r.duration, 0);
+            const practiceDays = new Set(monthRecords.map(r => r.date)).size;
+            return { totalMinutes, practiceDays };
+        }
+
+        function drawCalendar() {
+            const canvas = document.getElementById('calendar');
+            const ctx = canvas.getContext('2d');
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = now.getMonth();
+
+            document.getElementById('calendarTitle').textContent = `${year}年${month + 1}月打卡`;
+
+            const firstDay = new Date(year, month, 1);
+            const lastDay = new Date(year, month + 1, 0);
+            const daysInMonth = lastDay.getDate();
+            const startDay = firstDay.getDay();
+
+            const records = getRecords();
+            const practicedDates = new Set(records.map(r => r.date));
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const cellWidth = canvas.width / 7;
+            const cellHeight = 50;
+            const headerHeight = 40;
+            const padding = 5;
+
+            const weekDays = ['日', '一', '二', '三', '四', '五', '六'];
+
+            ctx.fillStyle = '#333';
+            ctx.font = 'bold 14px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            for (let i = 0; i < 7; i++) {
+                ctx.fillText(weekDays[i], cellWidth / 2 + i * cellWidth, headerHeight / 2);
+            }
+
+            ctx.font = '14px sans-serif';
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const index = startDay + day - 1;
+                const col = index % 7;
+                const row = Math.floor(index / 7);
+
+                const x = col * cellWidth + padding;
+                const y = headerHeight + row * cellHeight + padding;
+                const w = cellWidth - padding * 2;
+                const h = cellHeight - padding * 2;
+
+                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+
+                if (practicedDates.has(dateStr)) {
+                    ctx.fillStyle = '#48bb78';
+                } else {
+                    ctx.fillStyle = '#e2e8f0';
+                }
+
+                ctx.beginPath();
+                ctx.roundRect(x, y, w, h, 6);
+                ctx.fill();
+
+                ctx.fillStyle = practicedDates.has(dateStr) ? 'white' : '#4a5568';
+                ctx.fillText(day, x + w / 2, y + h / 2);
+            }
+        }
+
+        function updateStats() {
+            const records = getRecords();
+            const now = new Date();
+            const { totalMinutes, practiceDays } = calculateMonthTotal(records, now.getFullYear(), now.getMonth() + 1);
+            const streak = calculateStreak(records);
+
+            document.getElementById('streak').textContent = streak;
+            document.getElementById('totalMinutes').textContent = totalMinutes;
+            document.getElementById('practiceDays').textContent = practiceDays;
+        }
+
+        function renderRecords() {
+            const records = getRecords().sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+            const list = document.getElementById('recordList');
+
+            if (records.length === 0) {
+                list.innerHTML = '<div class="empty">暂无记录</div>';
+                return;
+            }
+
+            list.innerHTML = records.map(record => `
+                <div class="record-item">
+                    <div class="record-info">
+                        <div class="record-date">${formatDate(record.date)}</div>
+                        <div class="record-detail">${record.duration}分钟 · ${record.piece || '未填写'}</div>
+                    </div>
+                    <button class="delete-btn" onclick="deleteRecord(${record.id})">删除</button>
+                </div>
+            `).join('');
+        }
+
+        function addRecord() {
+            const duration = parseInt(document.getElementById('duration').value);
+            const piece = document.getElementById('piece').value.trim();
+
+            if (!duration || duration <= 0) {
+                alert('请输入有效的练琴时长');
+                return;
+            }
+
+            const records = getRecords();
+            const newRecord = {
+                id: Date.now(),
+                date: getTodayStr(),
+                duration: duration,
+                piece: piece
+            };
+
+            records.push(newRecord);
+            saveRecords(records);
+
+            document.getElementById('piece').value = '';
+            document.getElementById('duration').value = '30';
+
+            drawCalendar();
+            updateStats();
+            renderRecords();
+        }
+
+        function deleteRecord(id) {
+            if (!confirm('确定要删除这条记录吗？')) return;
+
+            const records = getRecords().filter(r => r.id !== id);
+            saveRecords(records);
+
+            drawCalendar();
+            updateStats();
+            renderRecords();
+        }
+
+        document.getElementById('addBtn').addEventListener('click', addRecord);
+
+        drawCalendar();
+        updateStats();
+        renderRecords();
+
+        function getCanvasCoordinates(event) {
+            const canvas = document.getElementById('calendar');
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            return {
+                x: (event.clientX - rect.left) * scaleX,
+                y: (event.clientY - rect.top) * scaleY
+            };
+        }
+
+        function handleCalendarClick(event) {
+            const coords = getCanvasCoordinates(event);
+            const canvas = document.getElementById('calendar');
+
+            const cellWidth = canvas.width / 7;
+            const cellHeight = 50;
+            const headerHeight = 40;
+            const padding = 5;
+
+            if (coords.y < headerHeight) return;
+
+            const col = Math.floor(coords.x / cellWidth);
+            const row = Math.floor((coords.y - headerHeight) / cellHeight);
+
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = now.getMonth();
+            const firstDay = new Date(year, month, 1);
+            const startDay = firstDay.getDay();
+            const lastDay = new Date(year, month + 1, 0);
+            const daysInMonth = lastDay.getDate();
+
+            const day = row * 7 + col - startDay + 1;
+
+            if (day >= 1 && day <= daysInMonth) {
+                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const records = getRecords().filter(r => r.date === dateStr);
+
+                if (records.length > 0) {
+                    const totalMinutes = records.reduce((sum, r) => sum + r.duration, 0);
+                    const pieces = records.map(r => r.piece || '未填写').join('、');
+                    alert(`${formatDate(dateStr)}\n练琴时长：${totalMinutes}分钟\n练习曲目：${pieces}`);
+                } else {
+                    alert(`${formatDate(dateStr)}\n当天没有练琴记录`);
+                }
+            }
+        }
+
+        document.getElementById('calendar').addEventListener('click', handleCalendarClick);
+
+        window.addEventListener('resize', function() {
+            const container = document.querySelector('.calendar-section');
+            const canvas = document.getElementById('calendar');
+            const width = container.clientWidth - 40;
+            canvas.width = Math.max(300, width);
+            drawCalendar();
+        });
+    </script>
+</body>
+</html>
